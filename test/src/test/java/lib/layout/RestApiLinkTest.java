@@ -11,6 +11,7 @@ import hudson.model.Actionable;
 import hudson.model.Api;
 import hudson.model.FreeStyleBuild;
 import hudson.model.FreeStyleProject;
+import hudson.model.RootAction;
 import hudson.model.User;
 import java.net.URL;
 import java.util.Collection;
@@ -107,6 +108,22 @@ class RestApiLinkTest {
         assertNoLink("manage/about/");
     }
 
+    @Test
+    void separatorSetsTheLinkApartFromOtherMenuEntries() throws Exception {
+        try (JenkinsRule.WebClient wc = webClient(CLASSIC)) {
+            DomElement separator = menuEntry(wc.goTo("")).getPreviousElementSibling();
+            assertThat(separator, notNullValue());
+            assertThat(separator.getAttribute("data-dropdown-type"), is("SEPARATOR"));
+        }
+    }
+
+    @Test
+    void linkAloneInTheMenuHasNoSeparator() throws Exception {
+        try (JenkinsRule.WebClient wc = webClient(CLASSIC)) {
+            assertThat(menuEntry(wc.goTo("")).getPreviousElementSibling(), nullValue());
+        }
+    }
+
     private void assertLinksTo(String user, String page, String api) throws Exception {
         try (JenkinsRule.WebClient wc = webClient(user)) {
             DomElement entry = menuEntry(wc.goTo(page));
@@ -188,6 +205,25 @@ class RestApiLinkTest {
         @Override
         public String getUrlName() {
             return "withoutApi";
+        }
+    }
+
+    @TestExtension("separatorSetsTheLinkApartFromOtherMenuEntries")
+    public static final class OtherMenuEntry implements RootAction {
+
+        @Override
+        public String getIconFileName() {
+            return "symbol-help-circle";
+        }
+
+        @Override
+        public String getDisplayName() {
+            return "Other entry";
+        }
+
+        @Override
+        public String getUrlName() {
+            return "otherEntry";
         }
     }
 
